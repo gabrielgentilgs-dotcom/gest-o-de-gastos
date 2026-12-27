@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Acompanhe suas receitas, despesas e metas do mês em um só lugar."
+    />
+    <title>Orçamento mensal | Meu dinheiro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="supabase-config.js" defer></script>
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <div class="app-loading" id="app-loading" role="status" aria-live="polite">Carregando seus dados salvos…</div>
+
+    <main class="dashboard" id="dashboard" hidden>
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 7.5h15a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5H5A2.5 2.5 0 0 1 2.5 17V6A2.5 2.5 0 0 1 5 3.5h12" />
+              <path d="M16 12h5m-5 0a2 2 0 1 0 0 4h5v-4h-5Z" />
+            </svg>
+          </span>
+          <span class="brand-name">meu<span>dinheiro</span></span>
+        </div>
+        <div class="account-controls">
+          <label class="account-profile-label">
+            <span>Orçamento</span>
+            <select id="active-profile">
+              <option value="casa">Casa</option>
+              <option value="pessoal">Pessoal</option>
+            </select>
+          </label>
+          <span class="sync-status" id="sync-status" role="status" aria-live="polite"></span>
+          <button class="cloud-settings-button" id="cloud-settings-button" type="button">Ativar nuvem</button>
+        </div>
+        <label class="month-picker">
+          <span>Mês de referência</span>
+          <input id="month-picker" type="month" value="2025-05" />
+        </label>
+      </header>
+
+      <section class="page-heading" aria-labelledby="page-title">
+        <div>
+          <p class="eyebrow">VISÃO GERAL</p>
+          <h1 id="page-title">Orçamento mensal</h1>
+          <p class="heading-copy">Finanças pessoais e familiares, sem complicação.</p>
+        </div>
+        <span class="period-pill"><span class="status-dot"></span> Mês em andamento</span>
+      </section>
+
+      <section class="summary-grid" aria-label="Resumo financeiro">
+        <article
+          class="summary-card income-card"
+          id="income-card"
+          role="button"
+          tabindex="0"
+          aria-haspopup="dialog"
+          aria-label="Renda líquida: R$ 8.500,00. Clique para alterar."
+          title="Clique para alterar sua renda líquida"
+        >
+          <span class="summary-icon icon-income" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 6.5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6.5Zm0 0 14-3m2 10h2m-6 0a2 2 0 1 0 0 4h6v-4h-6Z" /></svg>
+          </span>
+          <p class="summary-label">Renda líquida</p>
+          <p class="summary-value" id="income-value">R$ 8.500,00</p>
+          <span class="summary-note">Clique para editar sua renda</span>
+        </article>
+        <article
+          class="summary-card fixed-expenses-card"
+          id="fixed-expenses-card"
+          role="button"
+          tabindex="0"
+          aria-haspopup="dialog"
+          aria-label="Gastos essenciais: R$ 0,00. Clique para cadastrar despesas fixas."
+          title="Clique para cadastrar suas despesas fixas"
+        >
+          <span class="summary-icon icon-expenses" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 1.9-1.4L21 9H6m4 11h.01M18 20h.01" /></svg>
+          </span>
+          <p class="summary-label">Gastos essenciais</p>
+          <p class="summary-value value-orange" id="essentials-value">R$ 0,00</p>
+          <span class="summary-note">Clique para cadastrar despesas fixas</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-icon icon-goals" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V12m5 8V8m5 12V4m5 16V2" /></svg>
+          </span>
+          <p class="summary-label">Metas e investimentos</p>
+          <p class="summary-value" id="goals-value">R$ 1.500,00</p>
+          <span class="summary-note">Guardado para o futuro</span>
+        </article>
+        <article class="summary-card">
+          <span class="summary-icon icon-balance" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M20.5 11a8.5 8.5 0 1 1-2.1-5.6M20 3v5h-5m-3-1.5v5l3 2" /></svg>
+          </span>
+          <p class="summary-label">Saldo disponível</p>
+          <p class="summary-value value-green" id="balance-value">R$ 8.500,00</p>
+          <span class="summary-note">Livre para usar ou poupar</span>
+        </article>
+      </section>
+
+      <dialog class="income-dialog" id="income-dialog" aria-labelledby="income-dialog-title">
+        <form class="income-dialog-content" id="income-form">
+          <button class="dialog-close" id="close-income-dialog" type="button" aria-label="Fechar">×</button>
+          <span class="dialog-kicker">ORÇAMENTO DO MÊS</span>
+          <h2 id="income-dialog-title">Alterar renda líquida</h2>
+          <p>Informe o valor que você recebe neste mês.</p>
+          <label for="income-input">Valor da renda</label>
+          <div class="money-input">
+            <span>R$</span>
+            <input id="income-input" type="number" min="0.01" step="0.01" required />
+          </div>
+          <div class="dialog-actions">
+            <button class="button-secondary" id="cancel-income" type="button">Cancelar</button>
+            <button class="button-primary" type="submit">Salvar valor</button>
+          </div>
+        </form>
+      </dialog>
+
+      <dialog class="income-dialog" id="fixed-expenses-dialog" aria-labelledby="fixed-expenses-title">
+        <form class="income-dialog-content" id="fixed-expense-form">
+          <button class="dialog-close" id="close-fixed-expenses" type="button" aria-label="Fechar">×</button>
+          <span class="dialog-kicker">ORÇAMENTO DO MÊS</span>
+          <h2 id="fixed-expenses-title">Despesas fixas</h2>
+          <p>Cadastre contas recorrentes e escolha a categoria para atualizar o orçamento automaticamente.</p>
+          <label for="fixed-expense-name">Nome da despesa</label>
+          <input
+            class="fixed-expense-name"
+            id="fixed-expense-name"
+            type="text"
+            placeholder="Ex.: aluguel"
+            maxlength="60"
+            required
+          />
+          <label class="fixed-expense-value-label" for="fixed-expense-category">Categoria</label>
+          <select class="fixed-expense-category" id="fixed-expense-category" required></select>
+          <label class="fixed-expense-value-label" for="fixed-expense-value">Valor mensal</label>
+          <div class="money-input">
+            <span>R$</span>
+            <input id="fixed-expense-value" type="number" min="0.01" step="0.01" placeholder="0,00" required />
+          </div>
+          <button class="button-primary add-fixed-expense" type="submit">Cadastrar despesa</button>
+          <div class="fixed-expense-list-heading">
+            <strong>Despesas cadastradas</strong>
+            <span id="fixed-expense-total">R$ 0,00</span>
+          </div>
+          <p class="fixed-expense-hint">Cadastre suas despesas fixas para incluí-las automaticamente no orçamento.</p>
+          <ul class="fixed-expense-list" id="fixed-expense-list"></ul>
+        </form>
+      </dialog>
+
+      <section class="insights-grid" aria-label="Análise do orçamento">
+        <article class="panel category-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Gastos por categoria</h2>
+              <p>Veja para onde seu dinheiro está indo</p>
+            </div>
+            <span class="panel-menu" aria-hidden="true">···</span>
+          </div>
+          <div class="chart-layout">
+            <div class="donut-chart" id="donut-chart" role="img" aria-label="Gráfico de gastos por categoria">
+              <div class="donut-hole">
+                <span>Total realizado</span>
+                <strong id="chart-total">R$ 0,00</strong>
+              </div>
+            </div>
+            <ul class="legend" id="category-legend" aria-label="Legenda das categorias"></ul>
+          </div>
+        </article>
+
+        <article class="panel progress-panel">
+          <div class="panel-heading">
+            <div>
+              <h2>Progresso do orçamento</h2>
+              <p>Quanto da sua renda já foi comprometida</p>
+            </div>
+            <span class="panel-menu" aria-hidden="true">···</span>
+          </div>
+          <div class="progress-area">
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="Percentual da renda utilizado"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <span class="progress-fill" id="progress-fill" style="width: 0%"></span>
+            </div>
+            <strong class="progress-percent" id="progress-percent">0%</strong>
+          </div>
+          <div class="progress-totals">
+            <div>
+              <span>Total realizado</span>
+              <strong id="realized-total">R$ 0,00</strong>
+            </div>
+            <div>
+              <span>Renda planejada</span>
+              <strong>R$ 8.500,00</strong>
+            </div>
+          </div>
+          <div class="tip-card">
+            <span class="tip-icon" aria-hidden="true">◎</span>
+            <p><span>Você ainda tem</span><strong id="tip-balance">R$ 8.500,00 disponíveis</strong><span>neste mês. Continue assim!</span></p>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel transactions-panel" aria-labelledby="table-title">
+        <div class="panel-heading table-heading">
+          <div>
+            <h2 id="table-title">Detalhamento por categoria</h2>
+            <p>Para editar Planejado, clique no zero ou dê duplo clique/pressione Enter na linha. Realizado é atualizado pelos lançamentos.</p>
+          </div>
+          <span class="table-caption">Valores em reais (R$)</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Categoria</th>
+                <th scope="col">Planejado</th>
+                <th scope="col">Realizado</th>
+                <th scope="col">Diferença</th>
+              </tr>
+            </thead>
+            <tbody id="category-rows"></tbody>
+            <tfoot id="category-total"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel add-expense-panel" aria-labelledby="expense-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="expense-title">Adicionar despesa</h2>
+            <p>Registre um gasto para atualizar seu orçamento.</p>
+          </div>
+        </div>
+        <form id="expense-form" class="expense-form">
+          <label>
+            Categoria
+            <select id="expense-category" required></select>
+          </label>
+          <label>
+            Descrição
+            <input id="expense-description" type="text" placeholder="Ex.: compras do mercado" maxlength="60" required />
+          </label>
+          <label>
+            Valor
+            <input id="expense-amount" type="number" min="0.01" step="0.01" placeholder="0,00" required />
+          </label>
+          <button type="submit">Adicionar gasto <span aria-hidden="true">+</span></button>
+        </form>
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+        <div class="expense-history" aria-labelledby="history-title">
+          <div class="expense-history-heading">
+            <div>
+              <h3 id="history-title">Histórico de despesas</h3>
+              <p>Edite ou remova um gasto; os totais e o gráfico acompanham as alterações.</p>
+            </div>
+            <span id="history-count" class="history-count"></span>
+          </div>
+          <div class="history-table-wrap">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th scope="col">Dia e hora</th>
+                  <th scope="col">Tag</th>
+                  <th scope="col">O que gastou</th>
+                  <th scope="col">Valor</th>
+                  <th scope="col">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="expense-history-rows"></tbody>
+            </table>
+          </div>
+          <p class="history-empty" id="history-empty">Nenhuma despesa registrada ainda. Adicione um gasto acima para atualizar a tabela, o saldo e o gráfico.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Seu dinheiro, suas escolhas.</span>
+        <span>Feito para ajudar você a cuidar melhor das suas finanças.</span>
+      </footer>
+    </main>
+
+    <dialog class="income-dialog cloud-dialog" id="cloud-dialog" aria-labelledby="cloud-dialog-title">
+      <div class="income-dialog-content">
+        <button class="dialog-close" id="close-cloud-dialog" type="button" aria-label="Fechar">×</button>
+        <span class="dialog-kicker">SINCRONIZAÇÃO</span>
+        <h2 id="cloud-dialog-title">Salvar seus dados na nuvem</h2>
+        <p>Use o mesmo código privado no celular e no computador. Não compartilhe esse código com outras pessoas.</p>
+        <div id="cloud-unconfigured">
+          <p class="cloud-hint">Crie a sincronização primeiro no aparelho que já contém seus dados. Nos demais, conecte usando o código existente.</p>
+          <button class="button-primary cloud-action" id="create-cloud-button" type="button">Criar sincronização com os dados deste PC</button>
+          <label for="cloud-code-input">Ou conecte usando um código que já tem</label>
+          <input id="cloud-code-input" type="text" autocomplete="off" spellcheck="false" placeholder="Cole aqui o código de sincronização" />
+          <button class="button-secondary cloud-action" id="connect-cloud-button" type="button">Conectar com código</button>
+        </div>
+        <div id="cloud-connected" hidden>
+          <label for="cloud-code-display">Seu código privado</label>
+          <textarea id="cloud-code-display" rows="3" readonly></textarea>
+          <button class="button-primary cloud-action" id="copy-cloud-code" type="button">Copiar código</button>
+          <button class="button-secondary cloud-action" id="reconnect-cloud-button" type="button">Atualizar dados da nuvem</button>
+          <p class="cloud-note">Guarde esse código. Qualquer pessoa que o possuir poderá acessar e alterar seus orçamentos.</p>
+        </div>
+        <p class="cloud-message" id="cloud-message" role="status" aria-live="polite"></p>
+        <button class="button-secondary cloud-action" id="close-cloud-dialog-button" type="button">Fechar</button>
+      </div>
+    </dialog>
+  </body>
+</html>
